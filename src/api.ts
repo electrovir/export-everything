@@ -124,8 +124,14 @@ export async function exportEverything(
 
     const allExports = await getAllExports(indexPath, filterOptions);
     const fileContents: string =
-        allExports.map((childPath) => createExportLine({childPath, indexPath})).join('\n') ||
-        'export {};';
+        allExports
+            .map((childPath) =>
+                createExportLine({
+                    childPath,
+                    indexPath,
+                }),
+            )
+            .join('\n') || 'export {};';
 
     await writeFile(indexPath, fileContents + '\n');
 }

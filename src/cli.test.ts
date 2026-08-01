@@ -1,4 +1,4 @@
-import {assert, assertWrap, check} from '@augment-vir/assert';
+import {assert, AssertionError, assertWrap, check} from '@augment-vir/assert';
 import {readFileIfExists, writeDirContents} from '@augment-vir/node';
 import {describe, extractTestName, it, type UniversalTestContext} from '@augment-vir/test';
 import {existsSync} from 'node:fs';
@@ -46,7 +46,9 @@ describe(runExportEverythingCli.name, () => {
                   'index.ts',
               );
 
-        await mkdir(dirname(indexFilePath), {recursive: true});
+        await mkdir(dirname(indexFilePath), {
+            recursive: true,
+        });
         await writeDirContents(dirname(indexFilePath), {
             'top.ts': dummyFile,
             'ignore.test.ts': dummyFile,
@@ -106,16 +108,21 @@ describe(runExportEverythingCli.name, () => {
         const indexTsPath = join(testFilesDirPath, 'missing', 'index.ts');
 
         try {
-            await rm(dirname(indexTsPath), {recursive: true, force: true});
+            await rm(dirname(indexTsPath), {
+                recursive: true,
+                force: true,
+            });
             assert.isFalse(existsSync(indexTsPath));
 
             await assert.throws(() => runCliTest(indexTsPath, undefined), {
-                matchMessage: 'does not strictly equal',
+                matchConstructor: AssertionError,
             });
             await runCliTest(indexTsPath, undefined);
             assert.isTrue(existsSync(indexTsPath));
         } finally {
-            await rm(dirname(indexTsPath), {recursive: true});
+            await rm(dirname(indexTsPath), {
+                recursive: true,
+            });
         }
     });
 });
